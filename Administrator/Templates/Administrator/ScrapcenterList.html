@@ -1,0 +1,157 @@
+{% extends 'Administrator/Header.html' %}
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrapcenter List</title>
+</head>
+
+<body>
+    <form action="" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="container-fluid pt-4 px-4">
+
+            <div class="bg-light rounded p-4 shadow-sm">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                    <h4 class="text-dark mb-0">
+                        <i class="fa fa-recycle me-2 text-primary"></i>
+                        Scrapcenter Management
+                    </h4>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>S.No</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Contact</th>
+                                <th>Address</th>
+                                <th>District</th>
+                                <th>Place</th>
+                                <th>Photo</th>
+                                <th>Proof</th>
+                                <th class="text-center">Status / Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for i in scdata %}
+                            <tr>
+
+                                <td>{{forloop.counter}}</td>
+
+                                <td>
+                                    {{i.scrapcenter_name}}
+                                </td>
+
+                                <td>
+                                    {{i.scrapcenter_email}}
+                                </td>
+
+                                <td>
+                                    {{i.scrapcenter_contact}}
+                                </td>
+
+                                <td style="min-width: 180px;">
+                                    {{i.scrapcenter_address}}
+                                </td>
+
+                                <td>
+                                    {{i.place.district.district_name}}
+                                </td>
+
+                                <td>
+                                    {{i.place.place_name}}
+                                </td>
+
+                                <!-- Photo -->
+                                <td>
+                                    <img src="{{i.scrapcenter_photo.url}}" class="img-fluid rounded border" width="100"
+                                        height="100" style="object-fit: cover;">
+                                </td>
+
+                                <!-- Proof -->
+                                <td>
+                                    <img src="{{i.scrapcenter_proof.url}}" class="img-fluid rounded border" width="100"
+                                        height="100" style="object-fit: cover;">
+                                </td>
+
+                                <!-- Action -->
+                                <td class="text-center">
+
+                                    {% if i.scrapcenter_status == 0 %}
+
+                                    <div class="d-flex flex-column gap-2">
+
+                                        <a href="{% url 'Administrator:accept' i.id %}" class="btn btn-sm btn-success">
+                                            <i class="fa fa-check me-1"></i>
+                                            Accept
+                                        </a>
+
+                                        <a href="{% url 'Administrator:reject' i.id %}" class="btn btn-sm btn-danger">
+                                            <i class="fa fa-times me-1"></i>
+                                            Reject
+                                        </a>
+
+                                    </div>
+
+                                    {% elif i.scrapcenter_status == 1 %}
+
+                                    <span class="badge bg-success px-3 py-2">
+                                        Accepted
+                                    </span>
+
+                                    {% else %}
+
+                                    <span class="badge bg-danger px-3 py-2">
+                                        Rejected
+                                    </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-4">
+                                    No Scrapcenters Found
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+</body>
+
+</html>
+{% if msg %}
+<script>
+    alert("{{msg}}");
+    window.location = "{% url 'Administrator:ScrapcenterList' %}"
+</script>
+{% endif %}
+{% endblock content %}
